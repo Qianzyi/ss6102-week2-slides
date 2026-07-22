@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SS6102 Week 2 — Research Design and Ethics</title>
+<style>
+  :root{
+    --ink:#1F2937; --muted:#6B7280; --bg:#FFFFFF; --soft:#F3F4F6;
+    --blue:#2F5B8F; --blue-lt:#E8F0F8; --orange:#C05621; --orange-lt:#FBEDE3;
+    --green:#2F6B4F; --green-lt:#E7F2EC; --line:#D9DEE5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#4B5563;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink);}
+  .deck{display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:24px;}
+  .slide{
+    width:1280px;height:720px;background:var(--bg);position:relative;overflow:hidden;
+    box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;flex-direction:column;
+  }
+  .slide.active{display:flex;}
+  @media print{
+    html,body{background:#fff;}
+    .deck{padding:0;gap:0;}
+    .slide{display:flex !important;box-shadow:none;page-break-after:always;}
+    #nav{display:none !important;}
+  }
+  /* ---------- shared furniture ---------- */
+  .kicker{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;}
+  .body-wrap{flex:1;min-height:0;padding:34px 64px 54px;display:flex;flex-direction:column;}
+  h1.slide-title{font-size:33px;line-height:1.2;color:var(--ink);padding-bottom:14px;border-bottom:3px solid var(--blue);margin-bottom:20px;}
+  h1.slide-title .sub{font-size:19px;color:var(--muted);font-weight:400;}
+  .footer{position:absolute;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 64px;
+    font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:#FAFBFC;z-index:5;}
+  .footer .fc{font-weight:600;}
+  /* lists */
+  ul.pts{list-style:none;display:flex;flex-direction:column;gap:14px;font-size:20px;line-height:1.42;}
+  ul.pts li{padding-left:26px;position:relative;}
+  ul.pts li::before{content:"";position:absolute;left:2px;top:.52em;width:9px;height:9px;background:var(--blue);border-radius:2px;}
+  ul.pts li b, .cards b{color:var(--blue);}
+  ul.pts.sm{font-size:18px;gap:11px;}
+  .cite{color:var(--muted);font-size:.82em;font-style:italic;}
+  /* cards */
+  .cards{display:grid;gap:16px;flex:1;align-content:start;}
+  .cards.c2{grid-template-columns:1fr 1fr;}
+  .cards.c3{grid-template-columns:1fr 1fr 1fr;}
+  .card{background:var(--soft);border-left:5px solid var(--blue);border-radius:8px;padding:16px 20px;}
+  .card h3{font-size:19.5px;color:var(--blue);margin-bottom:7px;}
+  .card p, .card li{font-size:17px;line-height:1.42;}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+  .card ul li{padding-left:16px;position:relative;}
+  .card ul li::before{content:"–";position:absolute;left:0;color:var(--blue);font-weight:700;}
+  .card.orange{border-left-color:var(--orange);} .card.orange h3{color:var(--orange);}
+  .card.green{border-left-color:var(--green);} .card.green h3{color:var(--green);}
+  .card.plain{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);}
+  /* callout */
+  .callout{background:var(--blue-lt);border:1px solid #C7D9EC;border-radius:10px;padding:15px 20px;font-size:18px;line-height:1.45;margin-top:14px;}
+  .callout b{color:var(--blue);}
+  .callout.orange{background:var(--orange-lt);border-color:#EDD3BE;} .callout.orange b{color:var(--orange);}
+  .callout.green{background:var(--green-lt);border-color:#C4DCD0;} .callout.green b{color:var(--green);}
+  /* table */
+  table.tb{width:100%;border-collapse:collapse;font-size:16.5px;line-height:1.35;}
+  table.tb th{background:var(--blue);color:#fff;padding:10px 14px;text-align:left;font-size:17px;}
+  table.tb td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.tb tr:nth-child(even) td{background:#F7F9FB;}
+  table.tb td:first-child{font-weight:700;color:var(--blue);width:170px;}
+  /* big type slides */
+  .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 80px;background:linear-gradient(135deg,#1F2937 0%,#2F5B8F 130%);color:#fff;}
+  .hero .code{font-size:22px;font-weight:700;letter-spacing:.2em;color:#9FC0E4;}
+  .hero h1{font-size:52px;line-height:1.15;margin:14px 0 10px;}
+  .hero h2{font-size:26px;font-weight:400;color:#D7E4F2;margin-bottom:34px;}
+  .hero .meta{font-size:18px;color:#B9CBDD;line-height:1.7;border-top:1px solid rgba(255,255,255,.25);padding-top:18px;}
+  .divider{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 90px;background:#1F2937;color:#fff;position:relative;}
+  .divider .pnum{font-size:110px;font-weight:800;color:rgba(255,255,255,.10);position:absolute;right:70px;top:40px;line-height:1;}
+  .divider .pk{font-size:16px;letter-spacing:.18em;text-transform:uppercase;color:#9FC0E4;font-weight:700;margin-bottom:12px;}
+  .divider h1{font-size:44px;line-height:1.2;margin-bottom:16px;max-width:950px;}
+  .divider p{font-size:20px;color:#C4D2E2;max-width:900px;line-height:1.55;}
+  .divider .src{margin-top:26px;font-size:15.5px;color:#8FA6BE;font-style:italic;}
+  .breakslide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#2F5B8F,#1F2937);color:#fff;gap:14px;}
+  .breakslide .big{font-size:64px;font-weight:800;letter-spacing:.06em;}
+  .breakslide .tm{font-size:26px;color:#CFE0F0;}
+  .breakslide .nx{margin-top:26px;font-size:18px;color:#9FC0E4;}
+  .breakslide .nx b{color:#fff;}
+  /* numbered concept strip */
+  .strip{display:flex;gap:16px;margin:6px 0 18px;}
+  .strip .st{flex:1;background:var(--soft);border-radius:8px;padding:12px 16px;text-align:center;border-top:4px solid var(--blue);}
+  .st{font-size:17.5px;} .strip .st b{display:block;font-size:18.5px;color:var(--blue);margin-bottom:3px;}
+  .tag{display:inline-block;background:var(--blue-lt);color:var(--blue);font-size:14px;font-weight:700;border-radius:20px;padding:3px 14px;margin-bottom:10px;letter-spacing:.05em;}
+  .tag.o{background:var(--orange-lt);color:var(--orange);}
+  .tag.g{background:var(--green-lt);color:var(--green);}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;align-content:start;}
+  .note{font-size:15px;color:var(--muted);margin-top:auto;padding-top:10px;}
+  /* nav */
+  #nav{position:fixed;bottom:14px;right:18px;display:flex;gap:8px;align-items:center;z-index:99;
+    background:rgba(31,41,55,.85);border-radius:24px;padding:7px 14px;color:#fff;font-size:14px;}
+  #nav button{background:#2F5B8F;color:#fff;border:none;border-radius:16px;padding:5px 14px;font-size:15px;cursor:pointer;}
+  #nav button:hover{background:#4472C4;}
+  .arrowhint{position:absolute;right:26px;bottom:44px;font-size:13px;color:#B6BFC9;}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide">
+  <div class="hero">
+    <div class="code">SS6102 · 2026–27 TERM 1</div>
+    <h1>Research Methods for Social Policy and Sustainability</h1>
+    <h2>Week 2 — Research Design and Ethics</h2>
+    <div class="meta">
+      Dr Shan Huang &nbsp;·&nbsp; shanhuang@hsu.edu.hk &nbsp;·&nbsp; Office hours: by appointment<br>
+      Department of Social Science · The Hang Seng University of Hong Kong
+    </div>
+  </div>
+</section>
+
+<!-- 2 OBJECTIVES -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Week 2</div>
+    <h1 class="slide-title">Today's Learning Objectives</h1>
+    <ul class="pts">
+      <li><b>Explain</b> the four core ethical principles of social research — and why ethics runs through <i>every</i> stage of research design, not just the fieldwork.</li>
+      <li><b>Critically evaluate</b> informed consent as a socially constructed, ongoing and power-laden process rather than a one-off signature.</li>
+      <li><b>Assess</b> the distinctive ethical challenges of management research and the value — and limits — of professional ethical codes.</li>
+      <li><b>Distinguish</b> the design logics of qualitative and quantitative research, and justify a design that fits the research question.</li>
+      <li><b>Recognise and avoid</b> the classic logical fallacies in causal explanation.</li>
+    </ul>
+    <div class="callout">Everything today feeds directly into your <b>final policy research proposal (40%)</b> — a weak or unethical design is, as we will see, itself an ethical failure.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Research Design and Ethics</span><span class="pg"></span></div>
+</section>
+
+<!-- 3 AGENDA -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Session Plan · 180 minutes</div>
+    <h1 class="slide-title">How Today Unfolds</h1>
+    <table class="tb">
+      <tr><th style="width:130px;">Time</th><th style="width:230px;">Block</th><th>Content</th></tr>
+      <tr><td>45 min</td><td><b>Lecture Block 1</b></td><td>Core ethical principles; stances on ethics; quality as an ethical issue <span class="cite">(Bryman 2016; Neuman 2013)</span></td></tr>
+      <tr><td>10 min</td><td>Break</td><td>—</td></tr>
+      <tr><td>45 min</td><td><b>Lecture Block 2</b></td><td>Rethinking informed consent: social construction, power, gatekeepers, trust, new technologies <span class="cite">(Miller &amp; Boulton 2007; Miller &amp; Bell 2012)</span></td></tr>
+      <tr><td>10 min</td><td>Break</td><td>—</td></tr>
+      <tr><td>45 min</td><td><b>Lecture Block 3</b></td><td>Ethics of management research <span class="cite">(Bell &amp; Bryman 2007)</span>; research design strategies: qualitative vs quantitative paths and causal fallacies <span class="cite">(Neuman 2013)</span></td></tr>
+      <tr><td>15 min</td><td><b>Presentation Allocation</b></td><td>Allocating student presentation topics and schedule (Weeks 3–8, 12–14)</td></tr>
+      <tr><td>10 min</td><td><b>Discussion</b></td><td>Small-group discussion of this week's three questions</td></tr>
+    </table>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Research Design and Ethics</span><span class="pg"></span></div>
+</section>
+
+<!-- 4 REFERENCES -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Readings Behind Today's Lecture</div>
+    <h1 class="slide-title">Key References</h1>
+    <div class="cards c2">
+      <div class="card">
+        <h3>Core Readings</h3>
+        <ul>
+          <li><b>Neuman, W. L. (2013).</b> <i>Social Research Methods</i> (7th ed.). Pearson — Ch. 5 (Literature Review &amp; Ethics) &amp; Ch. 6 (Strategies of Research Design).</li>
+          <li><b>Bell, E., &amp; Bryman, A. (2007).</b> The ethics of management research: An exploratory content analysis. <i>British Journal of Management, 18</i>(1), 63–77.</li>
+          <li><b>Miller, T., &amp; Boulton, M. (2007).</b> Changing constructions of informed consent. <i>Social Science &amp; Medicine, 65</i>(11), 2199–2211.</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h3>Supplementary Readings</h3>
+        <ul>
+          <li><b>Bryman, A. (2016).</b> <i>Social Research Methods</i> (5th/6th ed.). OUP — Ch. 6: Ethics and politics in social research.</li>
+          <li><b>Miller, T., &amp; Bell, L. (2012).</b> Consenting to what? Issues of access, gate-keeping and 'informed' consent. In <i>Ethics in Qualitative Research</i> (pp. 53–73). Sage.</li>
+        </ul>
+        <p style="margin-top:10px;" class="cite">Today's slides cite these sources throughout — use them for your presentation preparation.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Research Design and Ethics</span><span class="pg"></span></div>
+</section>
+
+<!-- 5 DIVIDER PART I -->
+<section class="slide">
+  <div class="divider">
+    <div class="pnum">I</div>
+    <div class="pk">Lecture Block 1 · Part I</div>
+    <h1>Core Ethical Principles and Frameworks</h1>
+    <p>Why ethics is not a bureaucratic add-on but a design question — the four classic principles, competing ethical stances, and quality as an ethical issue.</p>
+    <div class="src">Sources: Bryman (2016) Ch. 6; Neuman (2013) Ch. 5</div>
+  </div>
+</section>
+
+<!-- 6 WHY ETHICS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Ethics Framework</div>
+    <h1 class="slide-title">Why Ethics Matters — Beyond the Notorious Cases</h1>
+    <ul class="pts">
+      <li>Research ethics concerns the <b>standards of professional conduct</b> expected of researchers — above all in their <b>relationship with participants</b>.</li>
+      <li>The infamous cases still anchor the debate: <b>Milgram's</b> obedience experiments (psychological distress) and <b>Humphreys'</b> "tearoom" study (covert observation, deception).</li>
+      <li>But ethics is <b>not only about extremes</b>. Ethical questions arise at <b>every stage</b> of the research process — topic choice, access, data collection, analysis, publication.</li>
+      <li>Ethics is therefore a <b>design decision</b>, not paperwork completed after the design is finished.</li>
+    </ul>
+    <div class="callout"><b>Teaching point:</b> ask students to recall where ethical issues appeared in Week 1's examples (e.g., studying factory workers, marginalised communities).</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 7 FOUR PRINCIPLES OVERVIEW -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Ethics Framework</div>
+    <h1 class="slide-title">Four Core Ethical Principles <span class="sub">— after Diener &amp; Crandall (1978), via Bryman (2016) &amp; Neuman (2013)</span></h1>
+    <div class="cards c2">
+      <div class="card"><h3>1 · Harm to Participants</h3><p>Physical, psychological, reputational, career or economic harm — and the duties of confidentiality and anonymity that prevent it.</p></div>
+      <div class="card orange"><h3>2 · Informed Consent</h3><p>Participants freely decide, on the basis of full information about purpose, procedures, risks and rights.</p></div>
+      <div class="card green"><h3>3 · Invasion of Privacy</h3><p>Consent is a limited waiver of privacy; covert observation typically violates it.</p></div>
+      <div class="card"><h3>4 · Deception</h3><p>Presenting the research as something it is not — condemned both as intrinsically wrong and as damaging to public trust in research.</p></div>
+    </div>
+    <div class="callout">These four principles are the <b>shared vocabulary</b> of virtually all professional ethical codes — we will test them against real research in Part III.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 8 HARM -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Principle 1</div>
+    <h1 class="slide-title">Harm to Participants</h1>
+    <span class="tag">The most fundamental duty</span>
+    <ul class="pts">
+      <li>Harm is <b>far more than physical injury</b>: psychological stress, loss of self-esteem, hindered personal development, even <b>career or economic damage</b>.</li>
+      <li>Researchers are obliged to <b>anticipate and prevent foreseeable harm</b> — a duty of active care, not merely of good intentions.</li>
+      <li>Key protective measures: <b>confidentiality</b> (data not disclosed) and <b>anonymity</b> (identity not traceable).</li>
+      <li><b>Qualitative caveat:</b> rich contextual detail — the very strength of qualitative work — makes full anonymity <b>especially difficult</b> to guarantee <span class="cite">(Bryman, 2016)</span>.</li>
+    </ul>
+    <div class="callout orange"><b>Think:</b> in a case study of a single NGO or village, readers can often identify participants even with pseudonyms. What would you do?</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 9 INFORMED CONSENT -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Principle 2</div>
+    <h1 class="slide-title">Informed Consent</h1>
+    <span class="tag">Respect for autonomy</span>
+    <div class="cols2">
+      <ul class="pts sm">
+        <li><b>Core idea:</b> participants freely decide to take part on the basis of <b>adequate understanding</b> of the research's nature, purpose, procedures and risks.</li>
+        <li>It is the <b>fundamental expression of respect for participants' autonomy</b>.</li>
+        <li>Consent implies <b>voluntary participation</b> and the <b>right to withdraw at any time</b>.</li>
+      </ul>
+      <div class="card plain">
+        <h3>A standard consent form includes <span class="cite">(Neuman, 2013)</span></h3>
+        <ul>
+          <li>Statement of research purpose and procedures</li>
+          <li>Description of risks and discomforts</li>
+          <li>Guarantees of anonymity / confidentiality</li>
+          <li>Voluntary participation &amp; right to withdraw</li>
+          <li>Who to contact about the research</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Practical limit:</b> in ethnographic research, obtaining fully informed consent from <i>every</i> potential participant is often unrealistic <span class="cite">(Bryman, 2016)</span> — a tension Part II will take up.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 10 PRIVACY -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Principle 3</div>
+    <h1 class="slide-title">Invasion of Privacy</h1>
+    <span class="tag">Consent as a limited waiver</span>
+    <ul class="pts">
+      <li>Informed consent means participants waive privacy <b>only to a limited, agreed degree</b> — not unconditionally.</li>
+      <li>Researchers must respect privacy and <b>avoid probing private matters irrelevant</b> to the research question.</li>
+      <li><b>Covert observation</b> — observing people who do not know they are being studied — is normally regarded as an <b>invasion of privacy</b> <span class="cite">(Bryman, 2016)</span>.</li>
+      <li>Privacy, anonymity and confidentiality are linked but distinct: privacy is about <b>what is asked/observed</b>; anonymity and confidentiality about <b>what is disclosed</b>.</li>
+    </ul>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 11 DECEPTION -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Principle 4</div>
+    <h1 class="slide-title">Deception</h1>
+    <span class="tag">Misrepresenting the research</span>
+    <ul class="pts">
+      <li>Deception occurs when researchers <b>present their study as something other than what it is</b> — common in experiments and some covert observation.</li>
+      <li>Two objections <span class="cite">(Bryman, 2016)</span>: (1) deception is <b>intrinsically unethical</b>; (2) it <b>damages the reputation of social research</b> and public trust, making future research harder.</li>
+      <li><b>Neuman (2013):</b> deception is permissible <i>only</i> when it serves a <b>specific methodological purpose</b> and <b>no feasible alternative</b> exists.</li>
+      <li>Even then, it <b>must be followed by debriefing</b> — telling participants the truth afterwards and addressing any harm.</li>
+    </ul>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 12 STANCES -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Ethics Framework</div>
+    <h1 class="slide-title">Stances on Research Ethics: A Spectrum</h1>
+    <div class="cards c2" style="margin-bottom:14px;">
+      <div class="card"><h3>Universalism (absolutist)</h3><p>Ethical principles should <b>never be broken</b>, whatever the circumstances or the value of the research.</p></div>
+      <div class="card orange"><h3>Situation Ethics (contextualist)</h3><p>Breaking ethical rules can be <b>justifiable in some situations</b> — e.g., when the research goal is important and unobtainable otherwise.</p></div>
+    </div>
+    <div class="strip">
+      <div class="st"><b>Never break rules</b>Universalism</div>
+      <div class="st" style="border-top-color:var(--orange);"><b style="color:var(--orange);">Case-by-case judgement</b>Situation ethics</div>
+    </div>
+    <ul class="pts sm">
+      <li><b>Fielding (1982)</b> defended covert observation of a far-right organisation: without deception, an important social phenomenon could not be studied at all.</li>
+      <li>Most working researchers operate <b>between the poles</b> — which is exactly why judgement, not just rules, matters <span class="cite">(Bryman, 2016)</span>.</li>
+    </ul>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 13 QUALITY AS ETHICS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part I · Ethics Framework</div>
+    <h1 class="slide-title">Research Quality Is Itself an Ethical Issue</h1>
+    <ul class="pts">
+      <li>A notable recent development: <b>quality has become an ethical question</b>, not just a scientific one <span class="cite">(Bryman, 2016)</span>.</li>
+      <li><b>ESRC framework:</b> the first principle of ethical research is work that is <b>"designed, reviewed and undertaken to ensure integrity, quality and transparency"</b>.</li>
+      <li>A badly designed study — vague question, inappropriate method — is <b>not merely weak science; it is unethical</b>, because it:
+        <ul style="margin-top:8px;">
+          <li>wastes funders' and participants' resources,</li>
+          <li>contributes nothing reliable to knowledge,</li>
+          <li>exposes participants to risk <b>for no benefit</b>.</li>
+        </ul>
+      </li>
+    </ul>
+    <div class="callout green"><b>Carry this into your proposal:</b> methodological rigour (Week 2 onwards) is how you discharge your ethical duty — design quality and ethics are one agenda.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part I — Core Ethical Principles</span><span class="pg"></span></div>
+</section>
+
+<!-- 14 BREAK 1 -->
+<section class="slide">
+  <div class="breakslide">
+    <div class="big">BREAK · 10 MINUTES</div>
+    <div class="tm">Stretch, coffee, questions welcome</div>
+    <div class="nx">Next — <b>Part II: Rethinking Informed Consent</b> · why the signature-on-a-form model fails real research</div>
+  </div>
+</section>
+
+<!-- 15 DIVIDER PART II -->
+<section class="slide">
+  <div class="divider">
+    <div class="pnum">II</div>
+    <div class="pk">Lecture Block 2 · Part II</div>
+    <h1>Rethinking Informed Consent: Context, Power and Practice</h1>
+    <p>A critique of the standardised, one-off consent procedure — and why consent in real social research is socially constructed, negotiated and continuous.</p>
+    <div class="src">Sources: Miller &amp; Boulton (2007); Miller &amp; Bell (2012); Bell &amp; Bryman (2007)</div>
+  </div>
+</section>
+
+<!-- 16 THE CRITIQUE -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part II · Informed Consent Reconsidered</div>
+    <h1 class="slide-title">The Critique: Standardised Consent vs Messy Reality</h1>
+    <ul class="pts">
+      <li>Miller &amp; Boulton (2007), Miller &amp; Bell (2012) — echoed by Bell &amp; Bryman (2007) — argue that the <b>traditional, standardised consent procedure</b> is seriously <b>out of touch</b> with the complex realities of social research.</li>
+      <li>The model assumes: a <b>rational, autonomous individual</b>; a <b>fixed, knowable</b> research design; consent settled <b>once, in advance</b>, on a form.</li>
+      <li>Real qualitative research is <b>emergent, relational and unpredictable</b> — the design shifts, relationships deepen, new parties appear.</li>
+      <li>So the question changes from <i>"Was consent obtained?"</i> to <i>"How is consent produced, maintained and renegotiated?"</i></li>
+    </ul>
+    <div class="callout orange"><b>Framing for this block:</b> four challenges — social construction · power · gatekeepers &amp; trust · consent as process — plus new technologies.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part II — Rethinking Informed Consent</span><span class="pg"></span></div>
+</section>
+
+<!-- 17 SOCIALLY CONSTRUCTED -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part II · Challenge 1</div>
+    <h1 class="slide-title">Consent Is Socially Constructed</h1>
+    <ul class="pts">
+      <li>Miller &amp; Boulton (2007) trace <b>35 years across four qualitative studies</b> of reproduction and parenthood — showing how the <b>meaning and practice of consent changed</b> over time.</li>
+      <li>"Informed consent" is <b>not a fixed, universal concept</b>: what counts as adequate information, who must consent, and how, all shift with society.</li>
+      <li>We now live in a <b>late-/reflexive-modern</b> world: more complex, mobile and risk-conscious.</li>
+      <li>The <b>universalist model</b> — one rational individual signing one form — <b>no longer fits</b> such fluid research settings.</li>
+    </ul>
+    <div class="callout"><b>Example:</b> consent practices acceptable in a 1970s community study would not pass today's ethics committees — the concept itself has a history.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part II — Rethinking Informed Consent</span><span class="pg"></span></div>
+</section>
+
+<!-- 18 POWER REVERSAL -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part II · Challenge 2</div>
+    <h1 class="slide-title">Power and Trust in the Research Relationship</h1>
+    <div class="cards c2">
+      <div class="card">
+        <h3>Power Reversal</h3>
+        <ul>
+          <li>In medical / psychological research, the <b>researcher usually holds more power</b> than participants.</li>
+          <li>In management and organisational research, participants may be <b>elites — senior executives</b> with more power than the researcher <span class="cite">(Bell &amp; Bryman, 2007)</span>.</li>
+          <li>The researcher negotiates from a <b>weaker position</b> and may have to <b>offer something in exchange</b> for consent and access.</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h3>Changing Trust</h3>
+        <ul>
+          <li><b>Past:</b> researchers — especially women researchers — could build trust through <b>shared gender identity</b>.</li>
+          <li><b>Now:</b> participants are more <b>wary and instrumental</b> (what's in it for me?), while researchers face <b>tighter regulation</b>.</li>
+          <li>Risk: "genuine rapport" degenerates into <b>"false friendship"</b> <span class="cite">(Miller &amp; Boulton, 2007)</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part II — Rethinking Informed Consent</span><span class="pg"></span></div>
+</section>
+
+<!-- 19 GATEKEEPERS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part II · Challenge 3</div>
+    <h1 class="slide-title">Gatekeepers: Indirect Access and Its Dilemmas</h1>
+    <ul class="pts">
+      <li>Access to participants is often <b>mediated by gatekeepers</b> — community leaders, managers, officials <span class="cite">(Miller &amp; Bell, 2012)</span>.</li>
+      <li>The gatekeeper's authority can <b>compromise voluntariness</b>: if the boss or community leader says yes, can individuals really say no?</li>
+    </ul>
+    <div class="callout orange"><b>Case (Miller &amp; Bell, 2012):</b> a community worker granted researchers <b>"blanket access"</b> to a group of Bangladeshi women. For the women, refusing was scarcely possible — consent given under such conditions amounts to de facto <b>coercion</b>, even though nobody intended it.</div>
+    <ul class="pts sm">
+      <li><b>Design implication:</b> always ask <i>who opened the door</i>, and what their endorsement means for each individual's freedom to decline.</li>
+    </ul>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part II — Rethinking Informed Consent</span><span class="pg"></span></div>
+</section>
+
+<!-- 20 ONGOING PROCESS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part II · Challenge 4</div>
+    <h1 class="slide-title">Consent Is an Ongoing Process — Not a One-Off Act</h1>
+    <span class="tag">Miller &amp; Bell's core argument</span>
+    <ul class="pts">
+      <li>Consent should be <b>continuous and repeatedly renegotiated</b> throughout the research.</li>
+      <li>Participants <b>cannot fully foresee</b> how a study will unfold — especially <b>longitudinal or exploratory</b> designs.</li>
+      <li>When circumstances change — unexpected difficulties, or a change in the participant's condition (e.g., <b>postnatal depression</b>) — the researcher must <b>re-judge whether and how consent continues</b>.</li>
+      <li>Formalising consent into <b>a single form signed at the start</b> is a <b>static, rigid</b> practice that fails living research relationships <span class="cite">(Miller &amp; Bell, 2012)</span>.</li>
+    </ul>
+    <div class="callout green"><b>Practical habit:</b> treat consent as check-ins — "Are you still happy to continue? Anything you'd rather I didn't use?"</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part II — Rethinking Informed Consent</span><span class="pg"></span></div>
+</section>
+
+<!-- 21 NEW TECH -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part II · New Frontiers</div>
+    <h1 class="slide-title">New Technologies, New Consent Problems</h1>
+    <div class="cards c2">
+      <div class="card">
+        <h3>Everyday Digital Communication <span class="cite">(Miller &amp; Boulton, 2007)</span></h3>
+        <ul>
+          <li>Email blurs the <b>personal / professional boundary</b>.</li>
+          <li>Do email exchanges <b>count as data</b>?</li>
+          <li><b>When</b> did the participant consent, and <b>to what</b>?</li>
+          <li>And what about the <b>researcher's own privacy</b>?</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h3>Internet Research <span class="cite">(Bryman, 2016)</span></h3>
+        <ul>
+          <li>Core dilemma: is an online space (social media, forum) <b>public or private</b>?</li>
+          <li>The answer determines whether <b>informed consent is needed</b> at all.</li>
+          <li>And it shapes how <b>anonymity</b> can be protected (quotations are searchable!).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">These questions return in <b>Week 12</b> (digital social research &amp; ethics of big data) — keep them in mind for your proposals.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part II — Rethinking Informed Consent</span><span class="pg"></span></div>
+</section>
+
+<!-- 22 BREAK 2 -->
+<section class="slide">
+  <div class="breakslide">
+    <div class="big">BREAK · 10 MINUTES</div>
+    <div class="tm">Back in ten — grab a coffee</div>
+    <div class="nx">Next — <b>Part III: Ethics of Management Research</b>, then <b>Part IV: Research Design Strategies</b></div>
+  </div>
+</section>
+
+<!-- 23 DIVIDER PART III -->
+<section class="slide">
+  <div class="divider">
+    <div class="pnum">III</div>
+    <div class="pk">Lecture Block 3 · Part III</div>
+    <h1>The Distinctive Ethics of Management Research — and What Codes Can (Not) Do</h1>
+    <p>Why management researchers cannot simply borrow other disciplines' ethical codes, what a content analysis of nine codes reveals, and why codes should be aspirational.</p>
+    <div class="src">Source: Bell &amp; Bryman (2007), British Journal of Management</div>
+  </div>
+</section>
+
+<!-- 24 WHY DISTINCTIVE -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part III · Management Research Ethics</div>
+    <h1 class="slide-title">Why Management Research Is a Special Case</h1>
+    <ul class="pts">
+      <li>Bell &amp; Bryman's starting point: management researchers <b>cannot simply apply</b> the ethical codes of neighbouring social science disciplines.</li>
+      <li>The <b>research context differs systematically</b>: organisations as sites, elites as participants, consulting entanglements, commercial sensitivities.</li>
+      <li>Their method: an <b>exploratory content analysis</b> of the ethical codes of <b>nine social science associations</b>, read against the realities of management research.</li>
+    </ul>
+    <div class="callout"><b>Why this matters for you:</b> social policy and sustainability research often happens <i>inside</i> organisations — NGOs, agencies, firms — so these dilemmas are likely to be yours.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part III — Ethics of Management Research</span><span class="pg"></span></div>
+</section>
+
+<!-- 25 THREE CHALLENGES -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part III · Management Research Ethics</div>
+    <h1 class="slide-title">Three Distinctive Ethical Challenges</h1>
+    <div class="cards c3">
+      <div class="card">
+        <h3>1 · Conflicts of Interest</h3>
+        <p>Management academics often do <b>paid consulting</b> alongside related research — a real conflict of interest and affiliation bias that is <b>rarely declared</b> in publications.</p>
+      </div>
+      <div class="card orange">
+        <h3>2 · Power Reversal</h3>
+        <p>Participants are frequently <b>senior executives</b> more powerful than the researcher — access and consent become a <b>negotiation from weakness</b>.</p>
+      </div>
+      <div class="card green">
+        <h3>3 · "Harm" to Organisations</h3>
+        <p>Some codes treat the organisation as a <b>legal person</b> to be protected from harm (e.g., negative findings) — which can stop researchers <b>exposing wrongdoing</b>.</p>
+      </div>
+    </div>
+    <div class="callout orange"><b>The sharp edge of #3:</b> protecting an organisation's reputation can come at the cost of the public interest — a direct clash between code-based ethics and the researcher's wider responsibilities <span class="cite">(Bell &amp; Bryman, 2007)</span>.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part III — Ethics of Management Research</span><span class="pg"></span></div>
+</section>
+
+<!-- 26 CODES CONTENT ANALYSIS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part III · Management Research Ethics</div>
+    <h1 class="slide-title">What Nine Ethical Codes Actually Say</h1>
+    <table class="tb">
+      <tr><th style="width:200px;">Finding</th><th>Detail <span style="font-weight:400;">(Bell &amp; Bryman, 2007 — content analysis of 9 associations' codes)</span></th></tr>
+      <tr><td>Universal principles</td><td><b>Avoid harm to participants</b>, <b>informed consent</b>, and <b>protecting anonymity</b> appear in virtually all codes — the common core.</td></tr>
+      <tr><td>The missing principle</td><td><b>Reciprocity</b> — a more equal, collaborative research relationship — is absent from almost all codes (only anthropology's mentions it).</td></tr>
+      <tr><td>Tone: imperative vs advisory</td><td>Some codes are <b>imperative</b> (commanding, e.g., anthropology); others <b>advisory</b> (guiding, e.g., sociology).</td></tr>
+      <tr><td>The management code</td><td>Judged <b>extremely general</b> — offering little concrete guidance for the field's distinctive dilemmas.</td></tr>
+    </table>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part III — Ethics of Management Research</span><span class="pg"></span></div>
+</section>
+
+<!-- 27 VALUE OF CODES -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part III · Management Research Ethics</div>
+    <h1 class="slide-title">Are Ethical Codes Worth Having? Value and Limits</h1>
+    <div class="cols2">
+      <div class="card orange">
+        <h3>The risks</h3>
+        <ul>
+          <li>Codes can encourage <b>minimal compliance</b> — "tick the box" ethics instead of high standards.</li>
+          <li>A generic code <b>says little</b> about real, situated dilemmas.</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3>The value — if done well</h3>
+        <ul>
+          <li>A dedicated code for management research remains a <b>valuable project</b>.</li>
+          <li>It should <b>not</b> be a list of "sins and punishments".</li>
+          <li>It should <b>stimulate debate</b> about ethical practice.</li>
+          <li>It should be <b>aspirational</b> — putting ethics at the <b>centre</b> of research practice.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Bridge to Part IV:</b> codes set the floor; good <b>design</b> is where ethics is actually enacted — so we turn now to research design strategies.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part III — Ethics of Management Research</span><span class="pg"></span></div>
+</section>
+
+<!-- 28 DIVIDER PART IV -->
+<section class="slide">
+  <div class="divider">
+    <div class="pnum">IV</div>
+    <div class="pk">Lecture Block 3 · Part IV</div>
+    <h1>Strategies of Research Design: Qualitative and Quantitative Paths</h1>
+    <p>How the two paradigms differ in logic, path, language and the role of theory — and the logical fallacies to avoid in causal explanation.</p>
+    <div class="src">Source: Neuman (2013) Ch. 6 — Strategies of Research Design</div>
+  </div>
+</section>
+
+<!-- 29 DESIGN + TRIANGULATION -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part IV · Research Design</div>
+    <h1 class="slide-title">What Is a Research Design? Plus: Triangulation</h1>
+    <ul class="pts">
+      <li>A research design is the <b>overall strategy</b> connecting the <b>research question</b> to <b>data collection and analysis</b> — the plan that makes evidence answer the question.</li>
+    </ul>
+    <div class="card" style="margin-top:6px;">
+      <h3>Triangulation — looking from several vantage points</h3>
+      <ul>
+        <li><b>Methods:</b> combining quantitative and qualitative approaches (mixed methods)</li>
+        <li><b>Theories:</b> interpreting data through more than one theoretical lens</li>
+        <li><b>Data sources:</b> different times, places, groups, documents</li>
+        <li><b>Investigators:</b> multiple researchers cross-checking observations</li>
+      </ul>
+    </div>
+    <div class="callout green">Borrowed from navigation/surveying: several sightings give a <b>more accurate fix</b> on the same phenomenon. Mixed-methods designs (Week 13) are its most common vehicle.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 30 TWO LOGICS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part IV · Research Design</div>
+    <h1 class="slide-title">Two Logics: Reconstructed vs Logic-in-Practice</h1>
+    <div class="cards c2">
+      <div class="card">
+        <h3>Quantitative — Reconstructed Logic</h3>
+        <ul>
+          <li>Research follows an <b>idealised, standardised, explicit</b> sequence of steps.</li>
+          <li>Precise measurement, operationalised variables, <b>hypothesis testing</b>.</li>
+          <li>The logic you see in <b>journal articles</b> — neat, linear, after the fact.</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h3>Qualitative — Logic in Practice</h3>
+        <ul>
+          <li>Research runs on <b>tacit "knack"</b> and practical experience.</li>
+          <li>The process is <b>flexible and adaptive</b>, shaped in the field.</li>
+          <li>Harder to write down as rules — learned by <b>doing</b>, supervised practice, reading exemplars.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Note:</b> "reconstructed" is not dishonest — it is a cleaned-up account of messy work. But qualitative researchers make the messiness itself part of the method.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 31 LINEAR VS NONLINEAR -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part IV · Research Design</div>
+    <h1 class="slide-title">Two Paths: Linear vs Nonlinear</h1>
+    <div class="cards c2">
+      <div class="card">
+        <h3>Quantitative — Linear Path</h3>
+        <ul>
+          <li>A <b>fixed sequence</b> of predetermined steps.</li>
+          <li>Question → hypotheses → measures → data → analysis → conclusion.</li>
+          <li>Steps are completed <b>before</b> the next begins.</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h3>Qualitative — Nonlinear, Spiral Path</h3>
+        <ul>
+          <li>A <b>cyclical</b> movement between data collection and analysis.</li>
+          <li>Each loop <b>refocuses</b> the research question and sampling.</li>
+          <li>Understanding <b>accumulates in spirals</b>, not in a straight line.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="strip" style="margin-top:16px;">
+      <div class="st"><b>Quant</b>Question → Design → Data → Analysis → Report</div>
+      <div class="st" style="border-top-color:var(--orange);"><b style="color:var(--orange);">Qual</b>Collect ⇄ Analyse ⇄ Refocus ⇄ Collect again …</div>
+    </div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 32 RESEARCH QUESTION -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part IV · Research Design</div>
+    <h1 class="slide-title">The Research Question: Focused or Emergent?</h1>
+    <ul class="pts">
+      <li>All research begins by <b>narrowing a broad topic into a focused, answerable question</b> — but <i>when</i> this happens differs by paradigm.</li>
+      <li><b>Quantitative:</b> the question is <b>fixed precisely before data collection</b> — it drives operationalisation and hypothesis design.</li>
+      <li><b>Qualitative:</b> the question is often <b>emergent</b> — it is progressively <b>clarified and refined during the research</b> itself.</li>
+      <li>Implication for your proposal: state your question, but signal how much <b>openness to refinement</b> your design allows — examiners look for this fit.</li>
+    </ul>
+    <div class="callout orange"><b>Discussion link:</b> "How can researchers ensure that their research design directly answers the proposed research question?" — keep this in mind for the final discussion.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 33 COMPARISON TABLE -->
+<section class="slide">
+  <div class="body-wrap" style="padding:26px 48px 54px;">
+    <div class="kicker">Part IV · Research Design</div>
+    <h1 class="slide-title" style="font-size:29px;">Qualitative vs Quantitative Design: Side by Side <span class="cite" style="font-size:15px;">(Neuman, 2013)</span></h1>
+    <table class="tb" style="font-size:14.5px;">
+      <tr><th style="width:150px;">Feature</th><th>Quantitative</th><th>Qualitative</th></tr>
+      <tr><td>Logic &amp; path</td><td>Reconstructed logic; <b>linear</b> path</td><td>Logic in practice; <b>nonlinear, spiral</b> path</td></tr>
+      <tr><td>Language</td><td><b>Variables and hypotheses</b></td><td><b>Cases and contexts</b></td></tr>
+      <tr><td>Role of theory</td><td>Usually <b>deductive</b> — theory precedes research</td><td>Usually <b>inductive</b> — grounded theory emerges from data</td></tr>
+      <tr><td>Core concepts</td><td><b>Variables</b> (independent / dependent / intervening); the <b>causal hypothesis</b> is central</td><td><b>Context</b> gives meaning to action; <b>bricolage</b> — the researcher improvises, combining skills and materials</td></tr>
+      <tr><td>Explanatory focus</td><td>Seek <b>causal relationships</b>; test hypotheses</td><td>Understand <b>meaning and process</b>; how events unfold over time</td></tr>
+      <tr><td>Classic errors</td><td>Tautology · teleology · ecological fallacy · reductionism · spuriousness</td><td>—</td></tr>
+    </table>
+    <div class="note">Neither is "better" — the choice must follow the research question, the nature of the phenomenon, and the purpose (exploring meaning vs testing causes).</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 34 SPURIOUSNESS -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part IV · Causal Explanation</div>
+    <h1 class="slide-title">Causal Fallacies 1 — Spuriousness</h1>
+    <ul class="pts">
+      <li>A relationship between two variables is <b>spurious</b> when it is <b>actually produced by a third, unobserved variable</b> acting on both.</li>
+      <li>Correlation is visible; causation is <b>inferred</b> — and the inference fails if a hidden common cause explains the correlation.</li>
+    </ul>
+    <div class="callout orange"><b>Classic pattern:</b> X and Y correlate strongly → but Z causes both. Ice-cream sales and drowning deaths correlate — the hidden variable is <b>hot weather</b>. In policy research, always ask: <i>what third factor could produce this association?</i></div>
+    <ul class="pts sm">
+      <li><b>Defence:</b> theory-driven hypotheses, control variables, and honest limits on causal claims in your write-up.</li>
+    </ul>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 35 ECOLOGICAL + REDUCTIONISM -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Part IV · Causal Explanation</div>
+    <h1 class="slide-title">Causal Fallacies 2 — Wrong Level of Analysis</h1>
+    <div class="cards c2">
+      <div class="card">
+        <h3>Ecological Fallacy — down too far</h3>
+        <ul>
+          <li>Using <b>high-level, aggregated data</b> to make claims about <b>lower-level individuals</b>.</li>
+          <li>Example: inferring how <b>individual residents</b> behave from a <b>town's crime rate</b>.</li>
+          <li>Group-level patterns need not hold for each member.</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h3>Reductionism — up too far</h3>
+        <ul>
+          <li>The mirror image: using <b>individual-level data</b> to explain <b>macro-level phenomena</b>.</li>
+          <li>Example: explaining the <b>outbreak of wars between states</b> by the psychology of individual leaders.</li>
+          <li>Social wholes have properties their parts do not.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Rule of thumb (Neuman, 2013):</b> make claims at the <b>same level</b> as your data — or design the study so the levels can be properly linked.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Part IV — Research Design Strategies</span><span class="pg"></span></div>
+</section>
+
+<!-- 36 SUMMARY -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Week 2 · Synthesis</div>
+    <h1 class="slide-title">Four Takeaways from Today's Readings</h1>
+    <div class="cards c2">
+      <div class="card"><h3>1 · Ethics is dynamic practice</h3><p>Informed consent is not a bureaucratic form but a <b>trust-based, continuously renegotiated relationship</b> — requiring sensitivity to power and participant vulnerability.</p></div>
+      <div class="card orange"><h3>2 · Context decides design</h3><p>Qualitative vs quantitative is <b>not a matter of taste</b>: it follows the research question, the nature of the phenomenon, and the purpose (exploring meaning vs testing causes).</p></div>
+      <div class="card green"><h3>3 · Quality and ethics are one</h3><p>A methodologically weak study is <b>itself unethical</b> — sound design protects participants, uses resources well, and produces credible knowledge.</p></div>
+      <div class="card"><h3>4 · Codes are a starting point</h3><p>Ethical codes offer essential guidance, but researchers must go <b>beyond compliance</b> and develop <b>ethical literacy</b> for unpredictable field situations — especially in management and internet research.</p></div>
+    </div>
+    <div class="callout">Underneath all four: methods and ethics are <b>not universal, static checklists</b> — they are embedded in specific research contexts and social settings.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Synthesis</span><span class="pg"></span></div>
+</section>
+
+<!-- 37 WEEK1-2 CONNECTION -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Synthesis · Looking Back and Forward</div>
+    <h1 class="slide-title">How Week 2 Connects to Week 1</h1>
+    <ul class="pts">
+      <li>Together, these readings form the <b>"grammar" of research</b> for this course.</li>
+      <li><b>Week 1</b> (Babbie; Rau &amp; Fahy): the standards of scientific inquiry — and sustainability as a <b>"wicked problem"</b> demanding interdisciplinarity.</li>
+      <li><b>Week 2</b> (Bryman; Neuman; Bell; Miller &amp; Boulton): adds the <b>complex, contextual, ethical layer</b> — challenging naive views of informed consent and stressing that ethical responsibility runs <b>from design to publication</b>.</li>
+      <li>The complexity of ethics and design we saw today <b>echoes the wickedness</b> of sustainability problems: both demand <b>rigorous, responsible and reflexive</b> social research.</li>
+    </ul>
+    <div class="callout green"><b>Next week:</b> Field Research and Participant Observation — where these ethical issues become immediately practical (access, covert/overt roles, rapport).</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Synthesis</span><span class="pg"></span></div>
+</section>
+
+<!-- 38 DISCUSSION -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Interactive Discussion · 10 minutes</div>
+    <h1 class="slide-title">Discuss in Small Groups</h1>
+    <div class="cards" style="gap:14px;">
+      <div class="card plain"><h3>Q1 · Ethics in vulnerable settings</h3><p>What ethical dilemmas may arise when researching <b>marginalised or vulnerable communities</b> for social policy evaluation?</p></div>
+      <div class="card plain" style="border-left-color:var(--orange);"><h3 style="color:var(--orange);">Q2 · Design–question fit</h3><p>How can researchers ensure that their <b>research design directly answers</b> the proposed research question?</p></div>
+      <div class="card plain" style="border-left-color:var(--green);"><h3 style="color:var(--green);">Q3 · Balancing constraints</h3><p>How should researchers balance <b>methodological feasibility</b>, <b>access to participants or data</b>, and <b>ethical responsibility</b>?</p></div>
+    </div>
+    <div class="note">Groups of 3–4 · ~7 minutes discussion + ~3 minutes plenary share-back. Anchor your answers in today's readings (cite the authors!).</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Discussion</span><span class="pg"></span></div>
+</section>
+
+<!-- 39 PRESENTATION ALLOCATION -->
+<section class="slide">
+  <div class="body-wrap">
+    <div class="kicker">Course Administration · 15 minutes</div>
+    <h1 class="slide-title">Student Presentations — Schedule Allocation</h1>
+    <ul class="pts">
+      <li><b>What:</b> group presentation, <b>10 minutes per person</b>, based on the weekly topic and assigned discussion questions.</li>
+      <li><b>When:</b> presentations run in <b>Weeks 3–8 and Weeks 12–14</b> (Weeks 9–11 and 15 are reserved for the SPSS workshop, assessment and proposal work).</li>
+      <li><b>Today:</b> we allocate <b>topics and slots</b> — think about which week's method best fits your interests and your likely proposal topic.</li>
+      <li><b>Expectations:</b> engage <b>critically</b> with the assigned readings, develop your own analytical angle, and <b>facilitate peer discussion</b> — not just summarise.</li>
+      <li><b>Weighting:</b> counts toward the <b>group project / presentation (30%)</b> of the module grade.</li>
+    </ul>
+    <div class="callout orange">Presentation quality is judged on critical thinking, grasp of readings, and clarity — the same criteria as all assessment on this module.</div>
+  </div>
+  <div class="footer"><span class="fc">SS6102 · Week 2 · Presentation Allocation</span><span class="pg"></span></div>
+</section>
+
+<!-- 40 NEXT WEEK / CLOSE -->
+<section class="slide">
+  <div class="divider" style="justify-content:center;">
+    <div class="pk">Wrap-up</div>
+    <h1 style="font-size:38px;">Next Week — Week 3: Field Research and Participant Observation</h1>
+    <p>Reading: Lareau (2021) on participant observation &amp; field notes · Small &amp; Calarco (2022) on cognitive empathy · Geertz (2005), "Deep Play".<br><br>Questions about today's lecture, presentations, or your proposal ideas — office hours by appointment: <b style="color:#fff;">shanhuang@hsu.edu.hk</b></p>
+    <div class="src">SS6102 · Research Methods for Social Policy and Sustainability · Week 2 ends here — thank you!</div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button onclick="go(-1)">‹ Prev</button>
+  <span id="counter">1 / 40</span>
+  <button onclick="go(1)">Next ›</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let cur = 0;
+  function render(){
+    slides.forEach((s,i)=>s.classList.toggle('active', i===cur));
+    slides.forEach((s,i)=>{ const pg=s.querySelector('.pg'); if(pg) pg.textContent=(i+1)+' / '+slides.length; });
+    document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+    if(history.replaceState) history.replaceState(null,'','#'+(cur+1));
+    window.scrollTo(0,0);
+  }
+  function go(d){ cur=Math.min(slides.length-1, Math.max(0, cur+d)); render(); }
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); go(1); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); go(-1); }
+    if(e.key==='Home'){cur=0;render();}
+    if(e.key==='End'){cur=slides.length-1;render();}
+  });
+  const h=parseInt((location.hash||'').slice(1));
+  if(h>=1&&h<=slides.length) cur=h-1;
+  render();
+</script>
+</body>
+</html>
